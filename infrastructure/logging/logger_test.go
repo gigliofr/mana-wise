@@ -2,6 +2,7 @@ package logging
 
 import (
 	"bytes"
+	"strings"
 	"log/slog"
 	"testing"
 )
@@ -52,5 +53,20 @@ func TestParseLogLevel(t *testing.T) {
 		if got != c.expected {
 			t.Fatalf("expected %v for %s, got %v", c.expected, c.level, got)
 		}
+	}
+}
+
+func TestInitLoggerWithWriter_MasksPersonalData(t *testing.T) {
+	var buf bytes.Buffer
+	logger := InitLoggerWithWriter("INFO", "production", &buf)
+	logger.Info("reset richiesto da mario.rossi@example.com", "ip", "93.44.12.201", "token", "abc")
+	out := buf.String()
+	for _, leak := range []string{"mario.rossi@example.com", "93.44.12.201", `"token":"abc"`} {
+		if strings.Contains(out, leak) {
+			t.Fatalf("dato non mascherato %q nel log: %s", leak, out)
+		}
+	}
+	if !strings.Contains(out, `"app":"mana-wise"`) {
+		t.Fatalf("campo app mancante: %s", out)
 	}
 }

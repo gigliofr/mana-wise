@@ -16,7 +16,7 @@ import (
 	"github.com/gigliofr/mana-wise/infrastructure/cache"
 	"github.com/gigliofr/mana-wise/usecase"
 	"github.com/go-chi/chi/v5"
-	chimiddleware "github.com/go-chi/chi/v5/middleware"
+	"github.com/gigliofr/gokit/logx"
 
 	"github.com/gigliofr/gokit/mw"
 )
@@ -57,9 +57,11 @@ type RouterDeps struct {
 func NewRouter(deps RouterDeps) http.Handler {
 	r := chi.NewRouter()
 	// Global middleware must be registered before any routes.
+	// Una riga JSON per richiesta (gokit/logx): request ID, percorso senza query
+	// string, stato, durata e IP anonimizzato. Prima chi/middleware.Logger scriveva
+	// su stdout l'URL completo (token di reset compresi) e l'IP in chiaro.
+	r.Use(logx.Middleware(nil, logx.MiddlewareOptions{SkipPaths: []string{"/api/v1/health"}, TrustProxy: true}))
 	r.Use(panicShieldMiddleware)
-	r.Use(chimiddleware.RequestID)
-	r.Use(chimiddleware.Logger)
 	// IP reale: CF-Connecting-IP o ultimo X-Forwarded-For (gokit). Il RealIP di chi
 	// usava il primo valore di X-Forwarded-For, scelto dal client: aggirava il rate limit.
 	r.Use(mw.RealIP)
@@ -245,7 +247,7 @@ func safeServeHTTP(next http.Handler, w http.ResponseWriter, r *http.Request, sc
 			if scope == "" {
 				scope = "unknown"
 			}
-			reqID := chimiddleware.GetReqID(r.Context())
+			reqID := logx.RequestID(r.Context())
 			if reqID != "" {
 				log.Printf("panic in %s req_id=%s: %v\n%s", scope, reqID, rec, debug.Stack())
 			} else {
@@ -289,7 +291,7 @@ func spaFallbackHandler(distDir string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
 			if rec := recover(); rec != nil {
-				reqID := chimiddleware.GetReqID(r.Context())
+				reqID := logx.RequestID(r.Context())
 				if reqID != "" {
 					log.Printf("panic in spaFallbackHandler req_id=%s: %v\n%s", reqID, rec, debug.Stack())
 				} else {
