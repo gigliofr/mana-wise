@@ -1,6 +1,7 @@
 package logging
 
 import (
+	"github.com/gigliofr/gokit/logx"
 	"io"
 	"log/slog"
 	"os"
@@ -10,41 +11,22 @@ import (
 // InitLogger initializes a structured logger based on environment.
 // logLevel: DEBUG, INFO, WARN, ERROR (default: INFO)
 // environment: development, production (affects output format)
+//
+// Usa gokit/logx: JSON in produzione, testo in sviluppo, campi app/env e
+// mascheramento automatico di email, IP, token e credenziali negli URI.
 func InitLogger(logLevel, environment string) *slog.Logger {
-	level := parseLogLevel(logLevel)
-	
-	opts := &slog.HandlerOptions{
-		Level: level,
-	}
-
-	var handler slog.Handler
-	if strings.ToLower(environment) == "production" {
-		// JSON output in production
-		handler = slog.NewJSONHandler(os.Stdout, opts)
-	} else {
-		// Human-readable text output in development
-		handler = slog.NewTextHandler(os.Stdout, opts)
-	}
-
-	return slog.New(handler)
+	return InitLoggerWithWriter(logLevel, environment, os.Stdout)
 }
 
 // InitLoggerWithWriter creates a logger that writes to the given writer.
 func InitLoggerWithWriter(logLevel, environment string, w io.Writer) *slog.Logger {
-	level := parseLogLevel(logLevel)
-	
-	opts := &slog.HandlerOptions{
-		Level: level,
-	}
-
-	var handler slog.Handler
-	if strings.ToLower(environment) == "production" {
-		handler = slog.NewJSONHandler(w, opts)
-	} else {
-		handler = slog.NewTextHandler(w, opts)
-	}
-
-	return slog.New(handler)
+	return logx.New(logx.Options{
+		App:    "mana-wise",
+		Env:    strings.ToLower(strings.TrimSpace(environment)),
+		Level:  parseLogLevel(logLevel),
+		JSON:   strings.ToLower(environment) == "production",
+		Output: w,
+	})
 }
 
 func parseLogLevel(level string) slog.Level {
