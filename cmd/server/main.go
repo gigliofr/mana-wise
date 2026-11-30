@@ -28,6 +28,7 @@ import (
 	"github.com/gigliofr/mana-wise/infrastructure/scryfall"
 	"github.com/gigliofr/mana-wise/usecase"
 
+	"github.com/gigliofr/gokit/analyticsx"
 	"github.com/gigliofr/gokit/notifyx"
 )
 
@@ -279,10 +280,13 @@ func main() {
 		RefreshTTLMinutes:      cfg.JWT.RefreshTTLMinutes,
 	})
 
+	siteAnalytics := analyticsx.FromEnv(slog.Default())
+	defer siteAnalytics.Close(context.Background())
+
 	// ── HTTP server ───────────────────────────────────────────────────────────
 	srv := &http.Server{
 		Addr:         fmt.Sprintf(":%s", cfg.Server.Port),
-		Handler:      router,
+		Handler:      siteAnalytics.Middleware(router),
 		ReadTimeout:  30 * time.Second,
 		WriteTimeout: 45 * time.Second,
 		IdleTimeout:  120 * time.Second,
