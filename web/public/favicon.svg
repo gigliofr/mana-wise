@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ManaWise">
+  <defs>
+    <linearGradient id="mw-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b162a"/>
+      <stop offset="100%" stop-color="#0e0e14"/>
+    </linearGradient>
+    <linearGradient id="mw-gem" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#b79df2"/>
+      <stop offset="50%" stop-color="#7c5cbf"/>
+      <stop offset="100%" stop-color="#4e3582"/>
+    </linearGradient>
+    <linearGradient id="mw-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#e5a22a"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#mw-bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="none" stroke="#9b7fe0" stroke-opacity="0.3" stroke-width="2"/>
+  <!-- Cristallo di mana sfaccettato -->
+  <polygon points="32,11 49,28 32,53 15,28" fill="url(#mw-gem)"/>
+  <!-- Faccetta luminosa superiore sinistra -->
+  <polygon points="32,11 32,30 15,28" fill="#d8c8ff" fill-opacity="0.35"/>
+  <!-- Faccetta profonda inferiore destra -->
+  <polygon points="32,30 49,28 32,53" fill="#2b194d" fill-opacity="0.4"/>
+  <!-- Scintilla dorata centrale (saggezza / analisi) -->
+  <path d="M32 19 L35 27 L43 30 L35 33 L32 41 L29 33 L21 30 L29 27 Z" fill="url(#mw-gold)"/>
+</svg>
