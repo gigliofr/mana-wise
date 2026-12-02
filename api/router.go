@@ -287,6 +287,10 @@ func safeWriteInternalError(w http.ResponseWriter) {
 func spaFallbackHandler(distDir string) http.Handler {
 	fileServer := http.FileServer(http.Dir(distDir))
 	indexFile := filepath.Join(distDir, "index.html")
+	serveIndex := func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
+		http.ServeFile(w, r, indexFile)
+	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
@@ -308,7 +312,7 @@ func spaFallbackHandler(distDir string) http.Handler {
 
 		cleanPath := filepath.Clean(strings.TrimPrefix(r.URL.Path, "/"))
 		if cleanPath == "." || cleanPath == string(filepath.Separator) {
-			http.ServeFile(w, r, indexFile)
+			serveIndex(w, r)
 			return
 		}
 
@@ -318,7 +322,12 @@ func spaFallbackHandler(distDir string) http.Handler {
 			return
 		}
 
-		http.ServeFile(w, r, indexFile)
+		if filepath.Ext(cleanPath) != "" {
+			http.NotFound(w, r)
+			return
+		}
+
+		serveIndex(w, r)
 	})
 }
 

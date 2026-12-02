@@ -90,6 +90,36 @@ func TestSPAFallbackHandler_RecoversFromMalformedRequest(t *testing.T) {
 	}
 }
 
+func TestSPAFallbackHandler_MissingAssets404AndHTMLNotCached(t *testing.T) {
+	distDir := t.TempDir()
+	indexBody := []byte("<html>app</html>")
+	if err := os.WriteFile(filepath.Join(distDir, "index.html"), indexBody, 0o644); err != nil {
+		t.Fatalf("write index.html: %v", err)
+	}
+
+	h := spaFallbackHandler(distDir)
+
+	assetReq := httptest.NewRequest(http.MethodGet, "/assets/missing.css", nil)
+	assetRes := httptest.NewRecorder()
+	h.ServeHTTP(assetRes, assetReq)
+	if assetRes.Code != http.StatusNotFound {
+		t.Fatalf("expected missing asset to return 404, got %d body=%s", assetRes.Code, assetRes.Body.String())
+	}
+
+	routeReq := httptest.NewRequest(http.MethodGet, "/login", nil)
+	routeRes := httptest.NewRecorder()
+	h.ServeHTTP(routeRes, routeReq)
+	if routeRes.Code != http.StatusOK {
+		t.Fatalf("expected SPA route to return 200, got %d body=%s", routeRes.Code, routeRes.Body.String())
+	}
+	if got := routeRes.Header().Get("Cache-Control"); got != "no-cache, no-store, must-revalidate" {
+		t.Fatalf("expected SPA HTML to disable caching, got Cache-Control %q", got)
+	}
+	if got := routeRes.Body.String(); got != string(indexBody) {
+		t.Fatalf("expected SPA index body %q, got %q", indexBody, got)
+	}
+}
+
 func TestPanicShieldMiddleware_RecoversDownstreamPanic(t *testing.T) {
 	h := panicShieldMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		panic("boom")
