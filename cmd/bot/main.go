@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -286,7 +287,7 @@ func callAnalyze(ctx context.Context, cfg *botConfig, decklist, format string) (
 		if e.Error == "" {
 			e.Error = resp.Status
 		}
-		return nil, fmt.Errorf(e.Error)
+		return nil, errors.New(e.Error)
 	}
 
 	var out analyzeResponse
@@ -316,7 +317,7 @@ func findCardByName(ctx context.Context, cfg *botConfig, name string) (*cardLook
 		if e.Error == "" {
 			e.Error = resp.Status
 		}
-		return nil, fmt.Errorf(e.Error)
+		return nil, errors.New(e.Error)
 	}
 	var out cardLookupResponse
 	if err = json.NewDecoder(resp.Body).Decode(&out); err != nil {
@@ -344,7 +345,7 @@ func callPriceTrendByName(ctx context.Context, cfg *botConfig, cardName string) 
 		if e.Error == "" {
 			e.Error = resp.Status
 		}
-		return nil, fmt.Errorf(e.Error)
+		return nil, errors.New(e.Error)
 	}
 	var out priceTrendResponse
 	if err = json.NewDecoder(resp.Body).Decode(&out); err != nil {
@@ -372,7 +373,7 @@ func callSynergiesByName(ctx context.Context, cfg *botConfig, cardName string, n
 		if e.Error == "" {
 			e.Error = resp.Status
 		}
-		return nil, "", fmt.Errorf(e.Error)
+		return nil, "", errors.New(e.Error)
 	}
 	var out []synergyItem
 	if err = json.NewDecoder(resp.Body).Decode(&out); err != nil {
