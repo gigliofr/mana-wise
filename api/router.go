@@ -323,6 +323,7 @@ func spaFallbackHandler(distDir string) http.Handler {
 		}
 
 		if filepath.Ext(cleanPath) != "" {
+			w.Header().Set("Cache-Control", "no-store")
 			http.NotFound(w, r)
 			return
 		}

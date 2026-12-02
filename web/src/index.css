@@ -377,6 +377,7 @@ select option { background: var(--surface); }
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg-secondary);
+  color: var(--text);
 }
 .password-strength-head {
   display: flex;

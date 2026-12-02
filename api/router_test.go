@@ -105,6 +105,9 @@ func TestSPAFallbackHandler_MissingAssets404AndHTMLNotCached(t *testing.T) {
 	if assetRes.Code != http.StatusNotFound {
 		t.Fatalf("expected missing asset to return 404, got %d body=%s", assetRes.Code, assetRes.Body.String())
 	}
+	if got := assetRes.Header().Get("Cache-Control"); got != "no-store" {
+		t.Fatalf("expected missing asset response to disable caching, got Cache-Control %q", got)
+	}
 
 	routeReq := httptest.NewRequest(http.MethodGet, "/login", nil)
 	routeRes := httptest.NewRecorder()
