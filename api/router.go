@@ -199,7 +199,9 @@ func NewRouter(deps RouterDeps) http.Handler {
 
 			// OTA routes can be disabled in non-firmware deployments.
 			if otaEnabledFromEnv() {
-				r.Post("/ota/release", otaH.PublishRelease)
+				// Pubblicare un firmware lo distribuisce ai dispositivi: serve anche
+				// il segreto admin (X-Admin-Secret), non basta un account registrato.
+				r.With(authRateMW, handlers.AdminSecretMiddleware).Post("/ota/release", otaH.PublishRelease)
 				r.Post("/ota/report-boot", otaH.ReportBoot)
 				r.Get("/ota/manifest", otaH.Manifest)
 			}

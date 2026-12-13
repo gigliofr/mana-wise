@@ -259,7 +259,7 @@ MAIL_FROM=your-email@gmail.com
 | `MAIL_FROM` | — | Sender email address (fallback) |
 | `FRONTEND_RESET_PASSWORD_URL` | `/reset-password` fallback | Optional absolute frontend URL used in reset email links |
 | `PASSWORD_RESET_TOKEN_TTL_MINUTES` | `30` | Password reset token expiry in minutes |
-| `OTA_ENABLED` | `false` | Enable OTA firmware endpoints (`/ota/release`, `/ota/report-boot`, `/ota/manifest`). Only needed for firmware deployments. |
+| `OTA_ENABLED` | `false` | Enable OTA firmware endpoints (`/ota/release`, `/ota/report-boot`, `/ota/manifest`). Only needed for firmware deployments. Publishing (`POST /ota/release`) also requires the `X-Admin-Secret` header (`ADMIN_SECRET`); manifest and report-boot need only a logged-in user. |
 | `ADMIN_SECRET` | — | Secret for the `X-Admin-Secret` header. The admin API is disabled when empty. |
 | `RATE_LIMIT_FREE_PER_MIN` | `5` | Requests per minute (and burst) on `/analyze` and `/score` for free users. |
 | `RATE_LIMIT_PRO_PER_MIN` | `50` | Same, for Pro users. |
