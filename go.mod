@@ -2,6 +2,8 @@ module github.com/gigliofr/mana-wise
 
 go 1.26.0
 
+toolchain go1.26.12
+
 require (
 	github.com/bwmarrin/discordgo v0.29.0
 	github.com/gigliofr/gokit v0.8.0
