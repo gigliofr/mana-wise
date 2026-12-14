@@ -95,6 +95,8 @@ func (h *PublicSharePDFHandler) ServeHTTP(w http.ResponseWriter, r *http.Request
 	}
 
 	filename := fmt.Sprintf("mana-wise-share-%s.pdf", token)
+	// Niente CSP sul PDF: con object-src 'none' Chrome non apre il visualizzatore.
+	w.Header().Del("Content-Security-Policy")
 	w.Header().Set("Content-Type", "application/pdf")
 	w.Header().Set("Content-Disposition", fmt.Sprintf(`inline; filename="%s"`, filename))
 	w.Header().Set("Cache-Control", "no-store")
