@@ -65,6 +65,7 @@ func NewRouter(deps RouterDeps) http.Handler {
 	// IP reale: CF-Connecting-IP o ultimo X-Forwarded-For (gokit). Il RealIP di chi
 	// usava il primo valore di X-Forwarded-For, scelto dal client: aggirava il rate limit.
 	r.Use(mw.RealIP)
+	r.Use(securityHeaders)
 	r.Use(corsMiddleware)
 
 	// Rate limiter for expensive endpoints. Limits are requests per minute and

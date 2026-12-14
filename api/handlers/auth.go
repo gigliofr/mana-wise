@@ -742,6 +742,8 @@ func writeEmailVerificationHTML(w http.ResponseWriter, success bool, message str
 		title = "Email verification failed"
 	}
 
+	// Pagina statica con stile inline: CSP propria, senza script.
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 	_, _ = w.Write([]byte("<!doctype html><html><head><meta charset=\"utf-8\"><title>ManaWise</title></head><body style=\"font-family:Arial,sans-serif;padding:24px\"><h2>" + html.EscapeString(title) + "</h2><p>" + html.EscapeString(message) + "</p></body></html>"))
