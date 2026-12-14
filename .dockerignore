@@ -1,0 +1,19 @@
+# Contesto di build: solo sorgenti Go e frontend.
+.git
+.github
+.venv
+.env
+.env.*
+*.exe
+/manawise
+/server
+bin
+ota-releases
+web/node_modules
+web/dist
+docs
+postman
+scripts
+*.log
+*.md
+railway.json
